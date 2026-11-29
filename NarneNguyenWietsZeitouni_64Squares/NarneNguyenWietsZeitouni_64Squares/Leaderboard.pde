@@ -43,4 +43,19 @@ class LeaderBoard {
     };
     saveStrings("data/" + filename, data);
   }
+  
+  void addPuzzleXP(int difficulty, int currentRunScore, int xpEarned) {
+    totalXP += xpEarned;
+
+    if (difficulty == 0 && currentRunScore > easyScore) {
+      easyScore = currentRunScore;
+    } else if (difficulty == 1 && currentRunScore > medScore) {
+      medScore = currentRunScore;
+    } else if (difficulty == 2 && currentRunScore > hardScore) {
+      hardScore = currentRunScore;
+    }
+
+    saveScores(easyScore, medScore, hardScore, totalXP);
+  }
+
 }

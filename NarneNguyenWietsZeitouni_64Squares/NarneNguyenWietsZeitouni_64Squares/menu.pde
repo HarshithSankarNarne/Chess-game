@@ -1,10 +1,9 @@
-
+import processing.video.*;
 import processing.sound.*;
 
 SoundFile clickSound;
 SoundFile bgMusic;
-
-PImage bgImage;
+Movie bgVideo;
 
 PFont menuFont;
 PFont titleFont;
@@ -12,10 +11,19 @@ PFont titleFont;
 int menuState = 0;
 int gameMode = 0;
 
-int easyScore = 0;
-int medScore = 0;
-int hardScore = 0;
-int totalXP = 0;
+LeaderBoard leaderboard;
+int currentDifficulty = 0; // 0 is easy, 1 is medium, 2 is hard
+int currentRunScore = 0;
+int lives = 3;
+String statusMessage = "";
+
+ArrayList<Puzzle> easyPuzzles = new ArrayList<Puzzle>();
+ArrayList<Puzzle> medPuzzles = new ArrayList<Puzzle>();
+ArrayList<Puzzle> hardPuzzles = new ArrayList<Puzzle>();
+ArrayList<Puzzle> activeDeck;
+Puzzle currentPuzzle;
+int puzzleIndex = 0;
+String filename = "scores.txt";
 
 
 PImage wk, wq, wr, wb, wn, wp;
@@ -25,9 +33,14 @@ char[][] board = new char[8][8];
 
 UI ui;
 
+
 Button btnPuzzles, btnNormal, btnLeader, btnHow, btnQuit;
 Button btnEasy, btnMed, btnHard, btnBackDiff;
 Button btnBackHow, btnBackLeader, btnBackGame;
+
+void movieEvent(Movie m) { // loading video background
+  m.read();
+}
 
 class Button {
 
@@ -94,13 +107,12 @@ class UI {
 
 
   void drawBackground() {
-
-    if (bgImage != null) {
-      image(bgImage, 0, 0, width, height);
-    } else {
-      background(40, 50, 60);
+    if (bgVideo.duration() > 0 && bgVideo.duration() - bgVideo.time() < 0.05) {
+      bgVideo.jump(0);
     }
-
+  
+    image(bgVideo, 0, 0, width, height);
+  
     noStroke();
     fill(0, 100);
     rect(0, 0, width, height);
@@ -167,10 +179,11 @@ class UI {
     textLeading(50);
 
     String stats =
-      "Easy High Score: " + easyScore + "\n" +
-      "Medium High Score: " + medScore + "\n" +
-      "Hard High Score: " + hardScore + "\n\n" +
-      "Total XP: " + totalXP;
+    "Easy High Score: " + leaderboard.easyScore + "\n" +
+    "Medium High Score: " + leaderboard.medScore + "\n" +
+    "Hard High Score: " + leaderboard.hardScore + "\n\n" +
+    "Total XP: " + leaderboard.totalXP;
+
 
     fill(255, 210);
     text(stats, width / 2, 370);
@@ -194,9 +207,9 @@ class UI {
       for (int col = 0; col < 8; col++) {
 
         if ((row + col) % 2 == 0) {
-          fill(238, 216, 181);
+          fill(226, 230, 235);
         } else {
-          fill(120, 80, 50);
+          fill(112, 128, 144);
         }
 
         rect(
@@ -225,7 +238,16 @@ class UI {
         }
       }
     }
-
+    
+    // lives system for puzzles
+    if (gameMode == 0) {
+      textFont(menuFont);
+      textSize(20);
+      textAlign(CENTER, CENTER);
+      fill(255, 230);
+      text("Lives: " + lives + " / 3    |    Run XP: " + currentRunScore + "    |    " + statusMessage, width / 2, 88);
+    }
+    
     btnBackGame.display();
   }
 }
@@ -307,7 +329,8 @@ void setup() {
 
   // Background
 
-  bgImage = loadImage("bg.jpg");
+  bgVideo = new Movie(this, "bg.mkv");
+  bgVideo.play();
 
   // Sounds
 
@@ -346,6 +369,7 @@ void setup() {
   // Initialize UI
 
   ui = new UI();
+  leaderboard = new LeaderBoard();
 
   float cx = width / 2;
   float bw = 320;
@@ -369,6 +393,10 @@ void setup() {
   btnBackHow = new Button(cx, 640, bw, bh, "Back");
   btnBackLeader = new Button(cx, 640, bw, bh, "Back");
   btnBackGame = new Button(cx, 740, bw, bh, "Back");
+  
+  // Puzzle loading and sorting
+  
+  new Puzzle().loadIntoDecks("puzzles_300.csv", easyPuzzles, medPuzzles, hardPuzzles);
 }
 
 
@@ -420,12 +448,15 @@ void mousePressed() {
     }
   } else if (menuState == 1) {
     if (btnEasy.isHovered()) {
+      startPuzzleSession(0, easyPuzzles);
       playClick();
       menuState = 4;
     } else if (btnMed.isHovered()) {
+      startPuzzleSession(1, medPuzzles);
       playClick();
       menuState = 4;
     } else if (btnHard.isHovered()) {
+      startPuzzleSession(2, hardPuzzles);
       playClick();
       menuState = 4;
     } else if (btnBackDiff.isHovered()) {
@@ -449,6 +480,47 @@ void mousePressed() {
 
       playClick();
       menuState = 1;
+    } else if (gameMode == 0) {
+      handlePuzzleBoardClick();
     }
   }
+}
+
+void startPuzzleSession(int diff, ArrayList<Puzzle> deck) {
+  currentDifficulty = diff;
+  currentRunScore = 0;
+  lives = 3;
+  activeDeck = deck;
+  puzzleIndex = 0;
+  loadCurrentPuzzle();
+}
+
+void handlePuzzleBoardClick()  {
+    if (currentPuzzle.checkSolution(playerMove)) {
+      playClick();
+      applyUCIMove(playerMove);
+
+      if (currentPuzzle.isSolved()) {
+        int reward = currentPuzzle.calculateRating();
+        currentRunScore += reward;
+        leaderboard.addPuzzleXP(currentDifficulty, currentRunScore, reward);
+
+        statusMessage = "Solved! +" + reward + " XP";
+        puzzleIndex++;
+        loadCurrentPuzzle();
+      } else {
+        // Play computer's reply
+        String reply = currentPuzzle.getOpponentReply();
+        applyUCIMove(reply);
+      }
+    } else {
+      lives--;
+      if (lives <= 0) {
+        statusMessage = "No more lives! Final Run XP: " + currentRunScore;
+        menuState = 3; // Jump to Leaderboard to show updated XP & high score
+      } else {
+        statusMessage = "Incorrect move! Lives left: " + lives;
+      }
+    }
+
 }
