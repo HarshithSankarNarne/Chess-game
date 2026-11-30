@@ -13,7 +13,16 @@ class Engine {
   Engine() {
     reset();
   }
-
+Engine copy() {
+  Engine e = new Engine();
+  for (int r = 0; r < 8; r++) {
+    for (int c = 0; c < 8; c++) {
+      e.board[r][c] = board[r][c];
+    }
+  }
+  e.white_Turn = white_Turn;
+  return e;
+}
   // Initialize the chessboard
   void reset() {
     //clear the board
