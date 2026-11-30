@@ -20,7 +20,7 @@ class LeaderBoard {
   }
 
   void loadScores() {
-    String[] lines = loadStrings(filename);
+    String[] lines = loadStrings("data/" + filename);
     if (lines != null && lines.length >= 4) {
       easyScore = int(lines[0].trim());
       medScore  = int(lines[1].trim());
