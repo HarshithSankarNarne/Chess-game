@@ -2,7 +2,8 @@ import processing.video.*;
 import processing.sound.*;
 
 SoundFile clickSound;
-SoundFile bgMusic;
+SoundManager sounds;
+//SoundFile bgMusic;
 Movie bgVideo;
 
 PFont menuFont;
@@ -34,6 +35,10 @@ String filename = "scores.txt";
 
 PImage wk, wq, wr, wb, wn, wp;
 PImage bk, bq, br, bb, bn, bp;
+PImage muteButton, unmuteButton;
+
+int muteImgHeight;
+int muteImgWidth;
 
 char[][] board = new char[8][8];
 
@@ -43,6 +48,7 @@ Button btnPuzzles, btnNormal, btnLeader, btnHow, btnQuit;
 Button btnEasy, btnMed, btnHard, btnBackDiff;
 Button btnBackHow, btnBackLeader, btnBackGame;
 Button btnRestart, btnMainMenu, btnResume, btnPauseMenu;
+Button btnMute;
 
 int selectedRow = -1;
 int selectedCol = -1;
@@ -138,6 +144,13 @@ class UI {
     }
 
     image(bgVideo, 0, 0, width, height);
+    
+    //handle clicking mute
+    if (!sounds.muted){
+      image(unmuteButton, width-40, 20, muteImgWidth, muteImgHeight);
+    } else{
+      image(muteButton, width-40, 20, muteImgWidth, muteImgHeight);
+    }
 
     noStroke();
     fill(0, 100);
@@ -153,6 +166,8 @@ class UI {
     btnLeader.display();
     btnHow.display();
     btnQuit.display();
+    
+    //muteButton.display();
   }
 
 
@@ -495,16 +510,27 @@ void setup() {
 
   menuFont = createFont("Georgia", 28);
   titleFont = createFont("Georgia", 64);
+  
+  //mute button
+  unmuteButton = loadImage("audioOn.png");
+  muteButton = loadImage("audioOff.png");
+  muteImgWidth  = 30;
+  muteImgHeight = 30;
+
 
   // Background
   bgVideo = new Movie(this, "bg.mkv");
   bgVideo.play();
 
   // Sounds
+  sounds = new SoundManager(this);
+  
   try {
-    clickSound = new SoundFile(this, "click.mp3");
-    bgMusic = new SoundFile(this, "music.mp3");
-    bgMusic.loop();
+    if (!sounds.muted){
+      clickSound = new SoundFile(this, "click.mp3");
+    }
+    //bgMusic = new SoundFile(this, "music.mp3");
+    //bgMusic.loop();
   } catch (Exception e) {
     println("Sound loading error: " + e.getMessage());
   }
@@ -544,6 +570,10 @@ void setup() {
   btnLeader = new Button(cx, 430, bw, bh, "Leaderboard");
   btnHow = new Button(cx, 495, bw, bh, "How To Play");
   btnQuit = new Button(cx, 560, bw, bh, "Quit");
+  
+  //mute button width-40, 20, muteImgWidth, muteImgHeight
+  btnMute = new Button(width-20, 30, muteImgWidth, muteImgHeight, "Mute");
+  
 
   // Difficulty buttons
   btnEasy = new Button(cx, 340, bw, bh, "Easy");
@@ -616,6 +646,10 @@ void playClick() {
 
 
 void mousePressed() {
+  if (btnMute.isHovered()){
+    sounds.toggleMute();
+  }
+  
   if (menuState == GameState.MENU) {
     if (btnPuzzles.isHovered()) {
       playClick();
