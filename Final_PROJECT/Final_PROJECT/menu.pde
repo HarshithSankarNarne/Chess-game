@@ -1125,6 +1125,7 @@ void handlePuzzleBoardClick() {
     }
   } else {
     lives--;
+    sounds.playHeart();
 
     if (lives <= 0) {
       showGameOver(

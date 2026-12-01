@@ -5,7 +5,7 @@ class SoundManager{
   SoundFile capturePlay;
   SoundFile checkPlay;
   SoundFile solvedPlay;
-  //SoundFile heartPlay; //why was this added??
+  SoundFile heartPlay;
   AudioSample bgMusic;
   boolean muted = false;
 
@@ -14,6 +14,8 @@ class SoundManager{
     capturePlay = new SoundFile(app, "capture.mp3");
     solvedPlay = new SoundFile(app, "solved.mp3");
     bgMusic = new SoundFile(app, "music.mp3");
+    heartPlay = new SoundFile(app, "heart.mp3");
+    
     bgMusic.loop();
   }
   
@@ -29,6 +31,9 @@ class SoundManager{
   void playSolved(){
     if (!muted) solvedPlay.play();
   }
+  void playHeart(){
+    if (!muted) heartPlay.play();
+  }
   
   void toggleMute() {
     muted = !muted;
@@ -37,6 +42,7 @@ class SoundManager{
       if (capturePlay != null) capturePlay.stop();
       if (checkPlay != null) checkPlay.stop();
       if (solvedPlay != null) solvedPlay.stop();
+      if (solvedPlay != null) heartPlay.stop();
       if (bgMusic != null)bgMusic.stop();
     } else {
       bgMusic.loop();
