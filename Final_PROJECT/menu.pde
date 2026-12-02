@@ -95,9 +95,9 @@ class Button {
 
   boolean isHovered() {
     return mouseX >= x - w / 2 &&
-           mouseX <= x + w / 2 &&
-           mouseY >= y - h / 2 &&
-           mouseY <= y + h / 2;
+      mouseX <= x + w / 2 &&
+      mouseY >= y - h / 2 &&
+      mouseY <= y + h / 2;
   }
 
   void display() {
@@ -139,27 +139,27 @@ class UI {
 
   void drawBackground() {
     if (bgVideo.duration() > 0 &&
-        bgVideo.duration() - bgVideo.time() < 0.05) {
+      bgVideo.duration() - bgVideo.time() < 0.05) {
       bgVideo.jump(0);
     }
 
     image(bgVideo, 0, 0, width, height);
-    
+
     noStroke();
     fill(0, 100);
     rect(0, 0, width, height);
-    
+
     rectMode(CENTER);
     fill(255, 200);
     rect(40, 40, 60, 60, 10);
     rectMode(CORNER);
-    
+
     //handle clicking mute
-    if (!sounds.muted){
+    if (!sounds.muted) {
       imageMode(CENTER);
       image(unmuteButton, 40, 40, muteImgWidth, muteImgHeight);
       imageMode(CORNER);
-    } else{
+    } else {
       imageMode(CENTER);
       image(muteButton, 40, 40, muteImgWidth, muteImgHeight);
       imageMode(CORNER);
@@ -176,7 +176,7 @@ class UI {
     btnLeader.display();
     btnHow.display();
     btnQuit.display();
-    
+
     //muteButton.display();
   }
 
@@ -264,7 +264,7 @@ class UI {
 
         // Last-move highlight.
         if ((row == lastFromRow && col == lastFromCol) ||
-            (row == lastToRow && col == lastToCol)) {
+          (row == lastToRow && col == lastToCol)) {
           fill(245, 205, 65, 120);
           rect(x, y, squareSize, squareSize);
         }
@@ -277,8 +277,8 @@ class UI {
 
         // Hint highlight.
         if (hintVisible &&
-            ((row == hintFromRow && col == hintFromCol) ||
-             (row == hintToRow && col == hintToCol))) {
+          ((row == hintFromRow && col == hintFromCol) ||
+          (row == hintToRow && col == hintToCol))) {
           fill(120, 220, 150, 130);
           rect(x, y, squareSize, squareSize);
         }
@@ -319,7 +319,7 @@ class UI {
               y + 5,
               squareSize - 10,
               squareSize - 10
-            );
+              );
           }
         }
       }
@@ -362,7 +362,7 @@ class UI {
     }
   }
 
-//promotes pawn if it gets to opposite side of board
+  //promotes pawn if it gets to opposite side of board
   void drawPromotionPicker() {
     noStroke();
     fill(0, 205);
@@ -401,11 +401,11 @@ class UI {
       "Click a choice or press Q, R, B, or N",
       width / 2,
       boxY + 82
-    );
+      );
   }
 
-//game over screen, gives final score and prompts user to 
-//    either restart or go to main menu
+  //game over screen, gives final score and prompts user to
+  //    either restart or go to main menu
   void drawGameOver() {
     String title = "Game Over";
 
@@ -448,7 +448,7 @@ class UI {
       "Esc to resume  |  R to restart  |  M for menu",
       width / 2,
       385
-    );
+      );
 
     btnResume.display();
     btnPauseMenu.display();
@@ -458,19 +458,31 @@ class UI {
 //get image based on piece code
 PImage getPieceImage(char piece) {
   switch (piece) {
-  case 'K': return wk;
-  case 'Q': return wq;
-  case 'R': return wr;
-  case 'B': return wb;
-  case 'N': return wn;
-  case 'P': return wp;
+  case 'K':
+    return wk;
+  case 'Q':
+    return wq;
+  case 'R':
+    return wr;
+  case 'B':
+    return wb;
+  case 'N':
+    return wn;
+  case 'P':
+    return wp;
 
-  case 'k': return bk;
-  case 'q': return bq;
-  case 'r': return br;
-  case 'b': return bb;
-  case 'n': return bn;
-  case 'p': return bp;
+  case 'k':
+    return bk;
+  case 'q':
+    return bq;
+  case 'r':
+    return br;
+  case 'b':
+    return bb;
+  case 'n':
+    return bn;
+  case 'p':
+    return bp;
   }
 
   return null;
@@ -522,9 +534,9 @@ void setup() {
 
   menuFont = createFont("Pixel.ttf", 28);
   titleFont = createFont("Pixel.ttf", 64);
-  
+
   aiEngine = new Engine();
-  
+
   //mute button
   unmuteButton = loadImage("audioOn.png");
   muteButton = loadImage("audioOff.png");
@@ -538,13 +550,14 @@ void setup() {
 
   // Sounds
   sounds = new SoundManager(this);
-  
+
   try {
     clickSound = new SoundFile(this, "click.mp3");
- 
+
     //bgMusic = new SoundFile(this, "music.mp3");
     //bgMusic.loop();
-  } catch (Exception e) {
+  }
+  catch (Exception e) {
     println("Sound loading error: " + e.getMessage());
   }
 
@@ -584,10 +597,10 @@ void setup() {
   btnLeader = new Button(cx, 495, bw, bh, "Leaderboard");
   btnHow = new Button(cx, 560, bw, bh, "How To Play");
   btnQuit = new Button(cx, 625, bw, bh, "Quit");
-  
+
   //mute button width-40, 20, muteImgWidth, muteImgHeight
   btnMute = new Button(40, 40, muteImgWidth, muteImgHeight, "Mute");
-  
+
 
   // Difficulty buttons
   btnEasy = new Button(cx, 340, bw, bh, "Easy");
@@ -607,7 +620,7 @@ void setup() {
   // Puzzle loading and sorting
   new Puzzle().loadIntoDecks(
     "puzzles_300.csv", easyPuzzles, medPuzzles, hardPuzzles
-  );
+    );
 }
 
 
@@ -661,10 +674,10 @@ void playClick() {
 
 //check what is being clicked
 void mousePressed() {
-  if (btnMute.isHovered()){
+  if (btnMute.isHovered()) {
     sounds.toggleMute();
   }
-  
+
   if (menuState == GameState.MENU) {
     if (btnPuzzles.isHovered()) {
       playClick();
@@ -684,10 +697,10 @@ void mousePressed() {
       playClick();
       delay(150);
       exit();
-    } else if (btnVersus.isHovered())  {
-        gameMode = 2;
-        playClick();
-        startVersusSession();
+    } else if (btnVersus.isHovered()) {
+      gameMode = 2;
+      playClick();
+      startVersusSession();
     }
     return;
   }
@@ -737,8 +750,8 @@ void mousePressed() {
   }
 
   if (menuState == GameState.GAME_OVER ||
-      menuState == GameState.CHECKMATE ||
-      menuState == GameState.DRAW) {
+    menuState == GameState.CHECKMATE ||
+    menuState == GameState.DRAW) {
     if (btnRestart.isHovered()) {
       playClick();
       restartCurrentGame();
@@ -786,7 +799,7 @@ void keyPressed() {
     char choice = Character.toLowerCase(key);
 
     if (choice == 'q' || choice == 'r' ||
-        choice == 'b' || choice == 'n') {
+      choice == 'b' || choice == 'n') {
       completePromotion(choice);
     }
     return;
@@ -794,10 +807,10 @@ void keyPressed() {
 
   if (key == 'r' || key == 'R') {
     if (isBoardState(menuState) ||
-        menuState == GameState.PAUSED ||
-        menuState == GameState.GAME_OVER ||
-        menuState == GameState.CHECKMATE ||
-        menuState == GameState.DRAW) {
+      menuState == GameState.PAUSED ||
+      menuState == GameState.GAME_OVER ||
+      menuState == GameState.CHECKMATE ||
+      menuState == GameState.DRAW) {
       restartCurrentGame();
     }
     return;
@@ -883,10 +896,10 @@ void restartCurrentGame() {
     startPuzzleSession(
       currentDifficulty,
       deckForDifficulty(currentDifficulty)
-    );
+      );
   } else if (gameMode == 1) {
     startMatchSession(currentDifficulty);
-  } else  {
+  } else {
     startVersusSession();
   }
 }
@@ -912,8 +925,8 @@ void returnToMainMenu() {
 //check what state board is in
 boolean isBoardState(GameState state) {
   return state == GameState.PLAYING ||
-         state == GameState.PUZZLE ||
-         state == GameState.CHECK;
+    state == GameState.PUZZLE ||
+    state == GameState.CHECK;
 }
 
 //clear board selection
@@ -947,7 +960,7 @@ void handleBoardSquareClick() {
   if (aiThinking) return;
 
   if (mouseX < 100 || mouseX >= 700 ||
-      mouseY < 120 || mouseY >= 720) {
+    mouseY < 120 || mouseY >= 720) {
     return;
   }
 
@@ -959,7 +972,7 @@ void handleBoardSquareClick() {
 
     for (String move : selectedLegalMoves) {
       if (move != null && move.length() >= 4 &&
-          uciRow(move, 3) == row && uciCol(move, 2) == col) {
+        uciRow(move, 3) == row && uciCol(move, 2) == col) {
         movesTo.add(move);
       }
     }
@@ -982,8 +995,8 @@ void handleBoardSquareClick() {
   boolean humanTurn = gameMode == 0 || gameMode == 2 || whiteToMove;
 
   if (piece != ' ' &&
-      Character.isUpperCase(piece) == whiteToMove &&
-      humanTurn) {
+    Character.isUpperCase(piece) == whiteToMove &&
+    humanTurn) {
     selectBoardPiece(row, col);
   } else {
     selectedRow = -1;
@@ -1042,26 +1055,27 @@ void submitHumanMove(String move) {
 
   if (gameMode == 0) {
     handlePuzzleBoardClick();
-  } else if (gameMode == 2) {  
+  } else if (gameMode == 2) {
     applyUCIMove(move);// allow black to move
     setLastMove(move);
     checkVersus();
   } else {
     applyUCIMove(move);
     setLastMove(move);
+    checkVersus();
+    if (menuState == GameState.CHECKMATE || menuState == GameState.DRAW) return;
     setThinking(true);
-    
     AIPlay();
   }
 }
 
 // checks both sides for a win/loss in versus mode
-void checkVersus()  {
+void checkVersus() {
   aiEngine.board = board;
   aiEngine.white_Turn = whiteToMove;
   String status = aiEngine.gameStatus();
-  
-  if (status.equals("checkmate"))  {
+
+  if (status.equals("checkmate")) {
     String winner = whiteToMove ? "Black wins!" : "White wins!";
     showCheckmate("Checkmate! " + winner);
   } else if (status.equals("stalemate")) {
@@ -1069,31 +1083,37 @@ void checkVersus()  {
   } else if (status.equals("check")) {
     statusMessage = "Check!";
     menuState = GameState.CHECK;
-  } else {
-    statusMessage = "";
-    menuState = GameState.PLAYING;
   }
 }
 
-//let ai take its turn
-void AIPlay(){
+//let AI take its turn. Handles the gamestate, like if the AI checkmates you and so on so forth
+void AIPlay() {
   if (!aiThinking) return;
-  
-  //ask for best move
-  ArrayList<Move> moves = aiEngine.legalMoves(whiteToMove);
-  if (moves.isEmpty()) {
-    showGameOver("Stalemate or checkmate");
+
+  Engine searchEngine = new Engine();
+  for (int r = 0; r < 8; r++) {
+    for (int c = 0; c < 8; c++) {
+      searchEngine.board[r][c] = board[r][c];
+    }
+  }
+  searchEngine.white_Turn = whiteToMove;
+
+  Move aiMove = searchEngine.chooseMove(whiteToMove, currentDifficulty);
+
+  if (aiMove == null) {
+    setThinking(false);
+    checkVersus();
     return;
   }
-  
-  Move aiMove = moves.get(0);
+
   String uci = uciFromTo(aiMove.from_row, aiMove.from_col, aiMove.to_row, aiMove.to_col);
   applyUCIMove(uci);
   setLastMove(uci);
   setThinking(false);
+  checkVersus();
 }
 
-//when a piece gets promoted, allow mouse to 
+//when a piece gets promoted, allow mouse to
 //    choose what you want to promote to
 void handlePromotionMouse() {
   float boxW = 105;
@@ -1107,7 +1127,7 @@ void handlePromotionMouse() {
     float x = startX + i * (boxW + gap);
 
     if (mouseX >= x && mouseX < x + boxW &&
-        mouseY >= boxY && mouseY < boxY + boxH) {
+      mouseY >= boxY && mouseY < boxY + boxH) {
       completePromotion(choices[i]);
       return;
     }
@@ -1120,7 +1140,7 @@ void completePromotion(char piece) {
 
   for (String move : promotionChoices) {
     if (move != null && move.length() >= 5 &&
-        Character.toLowerCase(move.charAt(4)) == piece) {
+      Character.toLowerCase(move.charAt(4)) == piece) {
       chosenMove = move;
       break;
     }
@@ -1134,8 +1154,8 @@ void completePromotion(char piece) {
 //show hint
 void showPuzzleHint() {
   if (menuState != GameState.PUZZLE ||
-      currentPuzzle == null ||
-      currentPuzzle.currentStep >= currentPuzzle.moveList.length) {
+    currentPuzzle == null ||
+    currentPuzzle.currentStep >= currentPuzzle.moveList.length) {
     return;
   }
 
@@ -1156,7 +1176,7 @@ void showPuzzleHint() {
 //handle clicks on puzzle board
 void handlePuzzleBoardClick() {
   if (currentPuzzle != null &&
-      currentPuzzle.checkSolution(playerMove)) {
+    currentPuzzle.checkSolution(playerMove)) {
     playClick();
     applyUCIMove(playerMove);
     setLastMove(playerMove);
@@ -1171,7 +1191,7 @@ void handlePuzzleBoardClick() {
       if (activeDeck == null || puzzleIndex >= activeDeck.size()) {
         showGameOver(
           "Puzzle run complete! Final Run XP: " + currentRunScore
-        );
+          );
       } else {
         resetBoardHighlights();
         loadCurrentPuzzle();
@@ -1195,7 +1215,7 @@ void handlePuzzleBoardClick() {
     if (lives <= 0) {
       showGameOver(
         "No more lives! Final Run XP: " + currentRunScore
-      );
+        );
     } else {
       statusMessage = "Incorrect move!";
     }
@@ -1288,7 +1308,7 @@ void applyUCIMove(String move) {
   int toRow = uciRow(move, 3);
 
   if (!insideBoard(fromRow, fromCol) ||
-      !insideBoard(toRow, toCol)) {
+    !insideBoard(toRow, toCol)) {
     return;
   }
 
@@ -1303,16 +1323,16 @@ void applyUCIMove(String move) {
 
   // En passant capture.
   if (Character.toLowerCase(movingPiece) == 'p' &&
-      toRow == oldEnPassantRow &&
-      toCol == oldEnPassantCol &&
-      capturedPiece == ' ' &&
-      fromCol != toCol) {
+    toRow == oldEnPassantRow &&
+    toCol == oldEnPassantCol &&
+    capturedPiece == ' ' &&
+    fromCol != toCol) {
     board[fromRow][toCol] = ' ';
   }
 
   updateCastlingRights(
     movingPiece, capturedPiece, fromRow, fromCol, toRow, toCol
-  );
+    );
 
   board[fromRow][fromCol] = ' ';
 
@@ -1326,16 +1346,19 @@ void applyUCIMove(String move) {
       : promotion;
   }
 
+  //auto-queen
+  if (movingPiece == 'P' && toRow == 0 && move.length() < 5) placedPiece = 'Q';
+  if (movingPiece == 'p' && toRow == 7 && move.length() < 5) placedPiece = 'q';
   board[toRow][toCol] = placedPiece;
   sounds.playMove();
-  
+
   if (capturedPiece != ' ') {
     sounds.playCapture();
   }
 
   // Castling rook movement.
   if (Character.toLowerCase(movingPiece) == 'k' &&
-      Math.abs(toCol - fromCol) == 2) {
+    Math.abs(toCol - fromCol) == 2) {
     if (toCol == 6) {
       board[fromRow][5] = board[fromRow][7];
       board[fromRow][7] = ' ';
@@ -1349,7 +1372,7 @@ void applyUCIMove(String move) {
   enPassantCol = -1;
 
   if (Character.toLowerCase(movingPiece) == 'p' &&
-      Math.abs(toRow - fromRow) == 2) {
+    Math.abs(toRow - fromRow) == 2) {
     enPassantRow = (fromRow + toRow) / 2;
     enPassantCol = fromCol;
   }
@@ -1360,8 +1383,8 @@ void applyUCIMove(String move) {
 
 //is piece legally allowed to castle
 void updateCastlingRights(char movingPiece, char capturedPiece,
-                          int fromRow, int fromCol,
-                          int toRow, int toCol) {
+  int fromRow, int fromCol,
+  int toRow, int toCol) {
   if (movingPiece == 'K') {
     castlingRights = castlingRights.replace("K", "");
     castlingRights = castlingRights.replace("Q", "");
