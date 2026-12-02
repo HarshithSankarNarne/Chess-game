@@ -1,19 +1,23 @@
 class Engine {
 
+
+  //the board and when the white player plays
   char[][] board = new char[8][8];
   boolean white_Turn;
 
+  //all the directions that the knight and king moves
   int[] KnightRowMoves = {-2, -2, -1, -1, 1, 1, 2, 2};
   int[] KnightColMoves = {-1, 1, -2, 2, -2, 2, -1, 1};
   int[] KingRowMoves = {-1, -1, -1, 0, 0, 1, 1, 1};
   int[] KingColMoves = {-1, 0, 1, -1, 1, -1, 0, 1};
 
 
-  // Constructor
+  //This is the Constructor and it initializes the new engine with the board set up
   Engine() {
     reset();
   }
 
+  //makes a copy of the board and turn so when you search you wont search with the real board. it allows the AI to change and iterate this one
   Engine copy() {
     Engine e = new Engine();
     for (int r = 0; r < 8; r++) {
@@ -25,7 +29,7 @@ class Engine {
     return e;
   }
 
-  // Initialize the chessboard
+  //This clears the board and then places all the pieces in their starting squares. We clear first incase there are left over pieces from the previous game
   void reset() {
     //clear the board
     for (int i = 0; i < board.length; i++) {
@@ -63,30 +67,35 @@ class Engine {
     }
     white_Turn = true;
   }
+
+  //This is for debugging the engine class, it prints information to the console
   void printBoard() {
     for (int r = 0; r < 8; r++) {
       String line = "";
       for (int c = 0; c < 8; c++) {
-        line += (board[r][c] == ' ') ? "." : board[r][c];
-        line += " ";
+        line += board[r][c];
       }
       println(line);
     }
   }
+
   //this is a getter that returns the location of a piece
   char pieceat(int r, int c) {
     return board[r][c];
   }
 
-  //makes sure the row/col is on the board
+  //makes sure the row/col is on the board. a bound check
   boolean inbounds(int r, int c) {
     return r >= 0 && r < 8 && c >= 0 && c < 8;
   }
 
+  //Returns true if a piece is white
   boolean isWhitePiece(char letter) {
     return Character.isUpperCase(letter);
   }
 
+
+  //This generates all the knight moves and returns an array that we can display on the board
   ArrayList<Move> knightMoves(int r, int c, boolean whitePlayer) {
     ArrayList<Move> moves = new ArrayList<Move>();
     char curr = board[r][c];
@@ -109,6 +118,8 @@ class Engine {
     }
     return moves;
   }
+
+  //This returns all the available king moves. It does not check to see if the king is under check or not
   ArrayList<Move> kingMoves(int r, int c, boolean whitePlayer) {
     ArrayList<Move> moves = new ArrayList<Move>();
     char curr = board[r][c];
@@ -131,6 +142,8 @@ class Engine {
     }
     return moves;
   }
+
+  //This returns true if the chess peice belongs to thwe opponent of the given side
   boolean isEnemy(boolean white, char piece) {
     if (white) {
       return Character.isLowerCase(piece);
@@ -139,7 +152,7 @@ class Engine {
     }
   }
 
-  //Rook
+  //this generates all the rook moves which is going up and down and right to left
   ArrayList<Move> rookMoves(boolean whitePlayer, int r, int c) {
     ArrayList<Move> moves = new ArrayList<Move>();
     char curr = board[r][c];
@@ -201,7 +214,7 @@ class Engine {
     return moves;
   }
 
-  // bishop. Similar to rook code
+  //This generates all the bishop moves which is along the diagonals as bishops move diagonally
   ArrayList<Move> bishopMoves(int r, int c, boolean whitePlayer) {
     ArrayList<Move> moves = new ArrayList<Move>();
     char curr = board[r][c];
@@ -271,13 +284,14 @@ class Engine {
     return moves;
   }
 
-  // The queen is just a rook and bishop combined
+  //A queen goes up, down, left, right and diagnoially. It is essentially a rook and a bishop combined so we just reuse those functions with function call
   ArrayList<Move> queenMoves(int r, int c, boolean whitePlayer) {
     ArrayList<Move> moves = rookMoves(whitePlayer, r, c);
     moves.addAll(bishopMoves(r, c, whitePlayer));
     return moves;
   }
 
+  //This makes a move on the board, we first empty the starting square then place the piece on the location the user wants
   void makeMove(Move m) {
     char piece = board[m.from_row][m.from_col];
 
@@ -296,6 +310,7 @@ class Engine {
   }
 
   // Pawns are different. They move in different ways. It is unique in chess. For example pawns cannot move back
+  // White pawns move in forward up the board towards row 0 so we have their unique implemention to make sure they dont go backwards
   ArrayList<Move> whitePawnMoves(int r, int c) {
     ArrayList<Move> moves = new ArrayList<Move>();
     char curr = board[r][c];
@@ -328,6 +343,8 @@ class Engine {
     return moves;
   }
 
+
+  //Black pawns can only move towards row 7 so we make sure that they do and this generates the black pawn moves
   ArrayList<Move> blackPawnMoves(int r, int c) {
     ArrayList<Move> moves = new ArrayList<Move>();
     char curr = board[r][c];
@@ -361,6 +378,7 @@ class Engine {
   }
 
   // Every move a side could try but we dont check for king safety.
+  //It loops over the entire board and calls the right function to see what their moves are
   ArrayList<Move> pseudoMoves(boolean white) {
     ArrayList<Move> all = new ArrayList<Move>();
 
@@ -384,7 +402,10 @@ class Engine {
     return all;
   }
 
+
+  //This returns true if the king is attacked. It checks for everything like pawns, knights.
   boolean inCheck(boolean white) {
+    //find king
     char king = 'k';
     if (white) king = 'K';
     int kingRow = -1;
@@ -399,17 +420,146 @@ class Engine {
     }
     if (kingRow == -1) return false;
 
-    // any enemy moves on my king?
-    ArrayList<Move> enemyMoves = pseudoMoves(!white);
-    for (Move m : enemyMoves) {
-      if (m.to_row == kingRow && m.to_col == kingCol) {
-        return true;
-      }
+    //enemy pieces
+    char enemyPawn = 'P';
+    char enemyKnight = 'N';
+    char enemyBishop = 'B';
+    char enemyRook = 'R';
+    char enemyQueen = 'Q';
+    char enemyKing = 'K';
+    if (white) {
+      enemyPawn = 'p';
+      enemyKnight = 'n';
+      enemyBishop = 'b';
+      enemyRook = 'r';
+      enemyQueen = 'q';
+      enemyKing = 'k';
     }
+
+    //rook and queen right
+    int col = kingCol + 1;
+    while (col <= 7) {
+      char next = board[kingRow][col];
+      if (next != ' ') {
+        if (next == enemyRook || next == enemyQueen) return true;
+        break;
+      }
+      col++;
+    }
+
+    //left
+    col = kingCol - 1;
+    while (col >= 0) {
+      char next = board[kingRow][col];
+      if (next != ' ') {
+        if (next == enemyRook || next == enemyQueen) return true;
+        break;
+      }
+      col--;
+    }
+
+    //down
+    int row = kingRow + 1;
+    while (row <= 7) {
+      char next = board[row][kingCol];
+      if (next != ' ') {
+        if (next == enemyRook || next == enemyQueen) return true;
+        break;
+      }
+      row++;
+    }
+
+    //up
+    row = kingRow - 1;
+    while (row >= 0) {
+      char next = board[row][kingCol];
+      if (next != ' ') {
+        if (next == enemyRook || next == enemyQueen) return true;
+        break;
+      }
+      row--;
+    }
+
+    //bishop and queen down right
+    row = kingRow + 1;
+    col = kingCol + 1;
+    while (row <= 7 && col <= 7) {
+      char next = board[row][col];
+      if (next != ' ') {
+        if (next == enemyBishop || next == enemyQueen) return true;
+        break;
+      }
+      row++;
+      col++;
+    }
+
+    //down left
+    row = kingRow + 1;
+    col = kingCol - 1;
+    while (row <= 7 && col >= 0) {
+      char next = board[row][col];
+      if (next != ' ') {
+        if (next == enemyBishop || next == enemyQueen) return true;
+        break;
+      }
+      row++;
+      col--;
+    }
+
+    //top right
+    row = kingRow - 1;
+    col = kingCol + 1;
+    while (row >= 0 && col <= 7) {
+      char next = board[row][col];
+      if (next != ' ') {
+        if (next == enemyBishop || next == enemyQueen) return true;
+        break;
+      }
+      row--;
+      col++;
+    }
+
+    //top left
+    row = kingRow - 1;
+    col = kingCol - 1;
+    while (row >= 0 && col >= 0) {
+      char next = board[row][col];
+      if (next != ' ') {
+        if (next == enemyBishop || next == enemyQueen) return true;
+        break;
+      }
+      row--;
+      col--;
+    }
+
+    //knight
+    for (int i = 0; i < 8; i++) {
+      int knightRow = kingRow + KnightRowMoves[i];
+      int knightCol = kingCol + KnightColMoves[i];
+      if (inbounds(knightRow, knightCol) && board[knightRow][knightCol] == enemyKnight) return true;
+    }
+
+    //pawn
+    if (white) {
+      if (inbounds(kingRow - 1, kingCol + 1) && board[kingRow - 1][kingCol + 1] == enemyPawn) return true;
+      if (inbounds(kingRow - 1, kingCol - 1) && board[kingRow - 1][kingCol - 1] == enemyPawn) return true;
+    } else {
+      if (inbounds(kingRow + 1, kingCol + 1) && board[kingRow + 1][kingCol + 1] == enemyPawn) return true;
+      if (inbounds(kingRow + 1, kingCol - 1) && board[kingRow + 1][kingCol - 1] == enemyPawn) return true;
+    }
+
+    //enemy king
+    for (int i = 0; i < 8; i++) {
+      int nearRow = kingRow + KingRowMoves[i];
+      int nearCol = kingCol + KingColMoves[i];
+      if (inbounds(nearRow, nearCol) && board[nearRow][nearCol] == enemyKing) return true;
+    }
+
     return false;
   }
 
-
+  //In chess, they are pseudo legal moves and legal moves. The difference is that you can only play legal moves while pseudo legal moves
+  //Legal moves are the moves that a player can actually play based on as long as their king wont be checked
   ArrayList<Move> legalMoves(boolean white) {
     ArrayList<Move> legal = new ArrayList<Move>();
     ArrayList<Move> pseudo = pseudoMoves(white);
@@ -422,6 +572,8 @@ class Engine {
     return legal;
   }
 
+
+  //Reversesa move by putting the piece back and restoring any captured piece
   void undoMove(Move m) {
     board[m.from_row][m.from_col] = m.piece;    // take the original piece
     board[m.to_row][m.to_col] = m.captured;     // it something was captured put it back
@@ -455,6 +607,9 @@ class Engine {
     return "playing";
   }
 
+
+  //This scores the position. Positive favors white and negative favors black
+  //it adds up each peices vlaues plus bonuses for center control and pawn advancement and move development and so on so forth
   int evaluate() {
     int score = 0;
     for (int r = 0; r < 8; r++) {
@@ -466,11 +621,6 @@ class Engine {
         int value = pieceValue(t);
         int bonus = 0;
 
-        // pieces near the middle are good
-        if (r >= 2 && r <= 5 && c >= 2 && c <= 5) bonus += 10;
-        if (r >= 3 && r <= 4 && c >= 3 && c <= 4) bonus += 15;
-
-        // pawns: push them forward, center pawns are worth more
         if (t == 'p') {
           int pawn_advance = 0;
           if (isWhitePiece(p)) pawn_advance = 6 - r;
@@ -478,29 +628,23 @@ class Engine {
           bonus += pawn_advance * 8;
           if (c == 3 || c == 4) bonus += pawn_advance * 4;
         }
+        if (r >= 2 && r <= 5 && c >= 2 && c <= 5) bonus += 10;
+        if (r >= 3 && r <= 4 && c >= 3 && c <= 4) bonus += 15;
+        if (t == 'n' && (c == 0 || c == 7)) bonus -= 20;
 
-        // knights and bishops: get them off the back row (develop)
+        if (t == 'r') bonus = 0;
+
+        if (t == 'q') bonus = bonus / 2;
         if (t == 'n' || t == 'b') {
           if (isWhitePiece(p) && r != 7) bonus += 20;
           if (!isWhitePiece(p) && r != 0) bonus += 20;
         }
 
-        // knights on the edge are bad
-        if (t == 'n' && (c == 0 || c == 7)) bonus -= 20;
-
-        // rooks dont get the center bonus, stops the shuffling
-        if (t == 'r') bonus = 0;
-
-        // queen: smaller bonus so it doesnt run out too early
-        if (t == 'q') bonus = bonus / 2;
-
-        // king: no center bonus, stay on the back row
         if (t == 'k') {
           bonus = 0;
           if (isWhitePiece(p) && r != 7) bonus -= 30;
           if (!isWhitePiece(p) && r != 0) bonus -= 30;
         }
-
         if (isWhitePiece(p)) {
           score += value + bonus;
         } else {
@@ -511,6 +655,7 @@ class Engine {
     return score;
   }
 
+  //this returns the value of each piece
   int pieceValue(char t) {
     if (t == 'p') return 100;
     if (t == 'n') return 320;
@@ -520,6 +665,8 @@ class Engine {
     return 0;
   }
 
+
+  //This reorders the moves for fast search capability. it wants to capture the biggest moves essentially
   ArrayList<Move> captureFirst(ArrayList<Move> moves) {
     ArrayList<Move> ordered = new ArrayList<Move>();
 
@@ -548,11 +695,13 @@ class Engine {
 
 
   //https://chessprogramming.org/Quiescence_Search
-  int QuiescenceSearch(int alpha, int beta, boolean whiteTurn) {
+  //at the end of the normal search, keeps searching captures only
+  //This limites how many capture moves are searched
+  int QuiescenceSearch(int alpha, int beta, boolean whiteTurn, int qDepth) {
 
     int static_eval = evaluate();
     int best_value = static_eval;
-
+    if (qDepth <= 0) return best_value;
     if (whiteTurn) {
       if (best_value >= beta)
         return best_value;
@@ -575,7 +724,7 @@ class Engine {
       if (move.captured == ' ')
         continue;
       makeMove(move);
-      int score = QuiescenceSearch(alpha, beta, !whiteTurn);
+      int score = QuiescenceSearch(alpha, beta, !whiteTurn, qDepth - 1);
       undoMove(move);
       if (whiteTurn) {
 
@@ -600,6 +749,7 @@ class Engine {
     return best_value;
   }
 
+  //Minimax is the AI engine program. It is used in AI. It also has alpha-beta pruning and for white it tries to maximize the score and for black minmize
   int minimax(int depth, int alpha, int beta, boolean whiteTurn) {
     ArrayList<Move> moves = legalMoves(whiteTurn);
 
@@ -612,7 +762,7 @@ class Engine {
     }
 
     if (depth == 0) {
-      return QuiescenceSearch(alpha, beta, whiteTurn);
+      return QuiescenceSearch(alpha, beta, whiteTurn, 4);
     }
     moves = captureFirst(moves);
     if (whiteTurn) {
@@ -642,6 +792,7 @@ class Engine {
     }
   }
 
+  //This picks the engine's moves and the difficulty sets the search depth and the chance ofa blunder
   Move chooseMove(boolean white, int difficulty) {
     ArrayList<Move> moves = legalMoves(white);
     if (moves.size() == 0) return null;
@@ -654,7 +805,7 @@ class Engine {
       blunder = 0.025;
     }
     if (difficulty == 2) {
-      depth = 5;
+      depth = 4;
       blunder = 0;
     }
 
