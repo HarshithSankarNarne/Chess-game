@@ -44,7 +44,7 @@ char[][] board = new char[8][8];
 
 UI ui;
 
-Button btnPuzzles, btnNormal, btnLeader, btnHow, btnQuit;
+Button btnPuzzles, btnNormal, btnLeader, btnVersus, btnHow, btnQuit;
 Button btnEasy, btnMed, btnHard, btnBackDiff;
 Button btnBackHow, btnBackLeader, btnBackGame;
 Button btnRestart, btnMainMenu, btnResume, btnPauseMenu;
@@ -103,7 +103,7 @@ class Button {
   void display() {
     textFont(menuFont);
     textAlign(CENTER, CENTER);
-    textSize(28);
+    textSize(50);
 
     fill(0, 80);
     text(label, x + 2, y + 2);
@@ -127,7 +127,7 @@ class UI {
   void drawTitle(String txt, float y) {
     textFont(titleFont);
     textAlign(CENTER, CENTER);
-    textSize(64);
+    textSize(80);
 
     fill(0, 100);
     text(txt, width / 2 + 3, y + 3);
@@ -145,16 +145,25 @@ class UI {
 
     image(bgVideo, 0, 0, width, height);
     
-    //handle clicking mute
-    if (!sounds.muted){
-      image(unmuteButton, width-40, 20, muteImgWidth, muteImgHeight);
-    } else{
-      image(muteButton, width-40, 20, muteImgWidth, muteImgHeight);
-    }
-
     noStroke();
     fill(0, 100);
     rect(0, 0, width, height);
+    
+    rectMode(CENTER);
+    fill(255, 200);
+    rect(40, 40, 60, 60, 10);
+    rectMode(CORNER);
+    
+    //handle clicking mute
+    if (!sounds.muted){
+      imageMode(CENTER);
+      image(unmuteButton, 40, 40, muteImgWidth, muteImgHeight);
+      imageMode(CORNER);
+    } else{
+      imageMode(CENTER);
+      image(muteButton, 40, 40, muteImgWidth, muteImgHeight);
+      imageMode(CORNER);
+    }
   }
 
 
@@ -163,6 +172,7 @@ class UI {
 
     btnPuzzles.display();
     btnNormal.display();
+    btnVersus.display();
     btnLeader.display();
     btnHow.display();
     btnQuit.display();
@@ -189,7 +199,7 @@ class UI {
     drawTitle("How To Play", 150);
 
     textFont(menuFont);
-    textSize(18);
+    textSize(40);
     textAlign(CENTER, CENTER);
     textLeading(28);
 
@@ -197,8 +207,8 @@ class UI {
       "Select a game mode and difficulty.\n" +
       "Solve puzzles or play a full match.\n" +
       "Puzzle mistakes cost one of your 3 lives.\n\n" +
-      "H: hint     M: menu\n" +
-      "R: restart  Esc: pause";
+      "H: Hint     M: Menu\n" +
+      "R: Restart  Esc: Pause";
 
     fill(255, 210);
     text(instructions, width / 2 - 300, 270, 600, 230);
@@ -211,7 +221,7 @@ class UI {
     drawTitle("Leaderboard", 150);
 
     textFont(menuFont);
-    textSize(28);
+    textSize(50);
     textAlign(CENTER, CENTER);
     textLeading(50);
 
@@ -234,7 +244,7 @@ class UI {
     int startX = 100;
     int startY = 120;
 
-    drawTitle(gameMode == 0 ? "Chess Puzzle" : "Chess Match", 55);
+    drawTitle((gameMode == 0) ? "Chess Puzzle" : (gameMode == 2 ? "1v1 Match" : "Chess Match"), 55);
 
     boolean[][] drawnTargets = new boolean[8][8];
 
@@ -317,7 +327,7 @@ class UI {
 
     // Lives system for puzzles
     textFont(menuFont);
-    textSize(14);
+    textSize(30);
     textAlign(CENTER, CENTER);
     fill(255, 230);
 
@@ -381,11 +391,11 @@ class UI {
       rect(x, boxY, boxW, boxH, 6);
 
       fill(20);
-      textSize(15);
+      textSize(24);
       text(labels[i], x + boxW / 2, boxY + boxH / 2);
     }
 
-    textSize(15);
+    textSize(24);
     fill(255);
     text(
       "Click a choice or press Q, R, B, or N",
@@ -409,7 +419,7 @@ class UI {
 
     textFont(menuFont);
     textAlign(CENTER, CENTER);
-    textSize(22);
+    textSize(45);
     fill(255, 230);
     text(statusMessage, width / 2 - 300, 310, 600, 72);
 
@@ -422,7 +432,7 @@ class UI {
     btnMainMenu.display();
   }
 
-
+  //draws paused screen
   void drawPaused() {
     noStroke();
     fill(0, 190);
@@ -432,7 +442,7 @@ class UI {
 
     textFont(menuFont);
     textAlign(CENTER, CENTER);
-    textSize(18);
+    textSize(40);
     fill(255);
     text(
       "Esc to resume  |  R to restart  |  M for menu",
@@ -445,6 +455,7 @@ class UI {
   }
 }
 
+//get image based on piece code
 PImage getPieceImage(char piece) {
   switch (piece) {
   case 'K': return wk;
@@ -466,6 +477,7 @@ PImage getPieceImage(char piece) {
 }
 
 
+//init board
 void initializeBoard() {
   // Clear board
   for (int row = 0; row < 8; row++) {
@@ -508,16 +520,16 @@ void setup() {
   size(800, 800);
   smooth(8);
 
-  menuFont = createFont("Georgia", 28);
-  titleFont = createFont("Georgia", 64);
+  menuFont = createFont("Pixel.ttf", 28);
+  titleFont = createFont("Pixel.ttf", 64);
   
   aiEngine = new Engine();
   
   //mute button
   unmuteButton = loadImage("audioOn.png");
   muteButton = loadImage("audioOff.png");
-  muteImgWidth  = 30;
-  muteImgHeight = 30;
+  muteImgWidth  = 50;
+  muteImgHeight = 50;
 
 
   // Background
@@ -568,12 +580,13 @@ void setup() {
   // Main menu buttons
   btnPuzzles = new Button(cx, 300, bw, bh, "Play Puzzles");
   btnNormal = new Button(cx, 365, bw, bh, "Play Match");
-  btnLeader = new Button(cx, 430, bw, bh, "Leaderboard");
-  btnHow = new Button(cx, 495, bw, bh, "How To Play");
-  btnQuit = new Button(cx, 560, bw, bh, "Quit");
+  btnVersus = new Button(cx, 430, bw, bh, "Play 1v1");
+  btnLeader = new Button(cx, 495, bw, bh, "Leaderboard");
+  btnHow = new Button(cx, 560, bw, bh, "How To Play");
+  btnQuit = new Button(cx, 625, bw, bh, "Quit");
   
   //mute button width-40, 20, muteImgWidth, muteImgHeight
-  btnMute = new Button(width-20, 30, muteImgWidth, muteImgHeight, "Mute");
+  btnMute = new Button(40, 40, muteImgWidth, muteImgHeight, "Mute");
   
 
   // Difficulty buttons
@@ -639,7 +652,7 @@ void draw() {
   }
 }
 
-
+//plays click sound
 void playClick() {
   if (clickSound != null) {
     if (!sounds.muted) clickSound.play();
@@ -671,6 +684,10 @@ void mousePressed() {
       playClick();
       delay(150);
       exit();
+    } else if (btnVersus.isHovered())  {
+        gameMode = 2;
+        playClick();
+        startVersusSession();
     }
     return;
   }
@@ -738,7 +755,7 @@ void mousePressed() {
     } else if (btnBackGame.isHovered()) {
       playClick();
       clearBoardSelection();
-      menuState = GameState.DIFFICULTY_SELECT;
+      menuState = (gameMode == 2) ? GameState.MENU : GameState.DIFFICULTY_SELECT;
     } else {
       handleBoardSquareClick();
     }
@@ -841,6 +858,24 @@ void startMatchSession(int diff) {
   menuState = GameState.PLAYING;
 }
 
+//initialize a chess versus session
+void startVersusSession() {
+  gameMode = 2;
+  whiteToMove = true;
+  aiThinking = false;
+  statusMessage = "";
+
+  clearBoardSelection();
+  resetBoardHighlights();
+  initializeBoard();
+
+  castlingRights = "KQkq";
+  enPassantRow = -1;
+  enPassantCol = -1;
+
+  menuState = GameState.PLAYING;
+}
+
 
 //reinitialize game based on what gamemode it is
 void restartCurrentGame() {
@@ -849,8 +884,10 @@ void restartCurrentGame() {
       currentDifficulty,
       deckForDifficulty(currentDifficulty)
     );
-  } else {
+  } else if (gameMode == 1) {
     startMatchSession(currentDifficulty);
+  } else  {
+    startVersusSession();
   }
 }
 
@@ -872,14 +909,14 @@ void returnToMainMenu() {
   menuState = GameState.MENU;
 }
 
-
+//check what state board is in
 boolean isBoardState(GameState state) {
   return state == GameState.PLAYING ||
          state == GameState.PUZZLE ||
          state == GameState.CHECK;
 }
 
-
+//clear board selection
 void clearBoardSelection() {
   selectedRow = -1;
   selectedCol = -1;
@@ -889,7 +926,7 @@ void clearBoardSelection() {
   promotionChoices.clear();
 }
 
-
+//reset board highlights
 void resetBoardHighlights() {
   hintVisible = false;
   hintUsed = false;
@@ -905,7 +942,7 @@ void resetBoardHighlights() {
   lastToCol = -1;
 }
 
-
+//when square is clicked, handles movement
 void handleBoardSquareClick() {
   if (aiThinking) return;
 
@@ -942,7 +979,7 @@ void handleBoardSquareClick() {
   }
 
   char piece = board[row][col];
-  boolean humanTurn = gameMode == 0 || whiteToMove;
+  boolean humanTurn = gameMode == 0 || gameMode == 2 || whiteToMove;
 
   if (piece != ' ' &&
       Character.isUpperCase(piece) == whiteToMove &&
@@ -955,7 +992,7 @@ void handleBoardSquareClick() {
   }
 }
 
-
+//selects piece
 void selectBoardPiece(int row, int col) {
   selectedRow = row;
   selectedCol = col;
@@ -997,6 +1034,7 @@ String uciFromTo(int fr, int fc, int tr, int tc) {
 }
 
 
+//applies human move to game
 void submitHumanMove(String move) {
   playerMove = move;
   hintVisible = false;
@@ -1004,6 +1042,10 @@ void submitHumanMove(String move) {
 
   if (gameMode == 0) {
     handlePuzzleBoardClick();
+  } else if (gameMode == 2) {  
+    applyUCIMove(move);// allow black to move
+    setLastMove(move);
+    checkVersus();
   } else {
     applyUCIMove(move);
     setLastMove(move);
@@ -1013,6 +1055,27 @@ void submitHumanMove(String move) {
   }
 }
 
+// checks both sides for a win/loss in versus mode
+void checkVersus()  {
+  aiEngine.board = board;
+  aiEngine.white_Turn = whiteToMove;
+  String status = aiEngine.gameStatus();
+  
+  if (status.equals("checkmate"))  {
+    String winner = whiteToMove ? "Black wins!" : "White wins!";
+    showCheckmate("Checkmate! " + winner);
+  } else if (status.equals("stalemate")) {
+    showDraw("Stalemate! It's a draw.");
+  } else if (status.equals("check")) {
+    statusMessage = "Check!";
+    menuState = GameState.CHECK;
+  } else {
+    statusMessage = "";
+    menuState = GameState.PLAYING;
+  }
+}
+
+//let ai take its turn
 void AIPlay(){
   if (!aiThinking) return;
   
@@ -1030,7 +1093,8 @@ void AIPlay(){
   setThinking(false);
 }
 
-
+//when a piece gets promoted, allow mouse to 
+//    choose what you want to promote to
 void handlePromotionMouse() {
   float boxW = 105;
   float boxH = 56;
@@ -1050,7 +1114,7 @@ void handlePromotionMouse() {
   }
 }
 
-
+//finish promotion based on choice
 void completePromotion(char piece) {
   String chosenMove = "";
 
@@ -1067,7 +1131,7 @@ void completePromotion(char piece) {
   }
 }
 
-
+//show hint
 void showPuzzleHint() {
   if (menuState != GameState.PUZZLE ||
       currentPuzzle == null ||
@@ -1089,6 +1153,7 @@ void showPuzzleHint() {
 }
 
 
+//handle clicks on puzzle board
 void handlePuzzleBoardClick() {
   if (currentPuzzle != null &&
       currentPuzzle.checkSolution(playerMove)) {
@@ -1121,7 +1186,7 @@ void handlePuzzleBoardClick() {
         setLastMove(reply);
       }
 
-      statusMessage = "Correct move";
+      statusMessage = "Correct move!";
     }
   } else {
     lives--;
@@ -1132,14 +1197,14 @@ void handlePuzzleBoardClick() {
         "No more lives! Final Run XP: " + currentRunScore
       );
     } else {
-      statusMessage = "Incorrect move! Lives left: " + lives;
+      statusMessage = "Incorrect move!";
     }
   }
 
   clearBoardSelection();
 }
 
-
+//load puzzle into board
 void loadCurrentPuzzle() {
   if (activeDeck == null || puzzleIndex >= activeDeck.size()) {
     currentPuzzle = null;
@@ -1164,7 +1229,7 @@ void loadCurrentPuzzle() {
   statusMessage = "Puzzle " + (puzzleIndex + 1);
 }
 
-
+//assigns each cell a fen code
 void loadFenPosition(String fen) {
   for (int row = 0; row < 8; row++) {
     for (int col = 0; col < 8; col++) {
@@ -1213,7 +1278,7 @@ void loadFenPosition(String fen) {
   }
 }
 
-
+//applies move based on uci code
 void applyUCIMove(String move) {
   if (move == null || move.length() < 4) return;
 
@@ -1293,6 +1358,7 @@ void applyUCIMove(String move) {
 }
 
 
+//is piece legally allowed to castle
 void updateCastlingRights(char movingPiece, char capturedPiece,
                           int fromRow, int fromCol,
                           int toRow, int toCol) {
@@ -1335,7 +1401,7 @@ void updateCastlingRights(char movingPiece, char capturedPiece,
   }
 }
 
-
+//set ai's thinking status
 void setThinking(boolean thinking) {
   aiThinking = thinking;
 
@@ -1344,34 +1410,34 @@ void setThinking(boolean thinking) {
   }
 }
 
-
+//show game over screen
 void showGameOver(String message) {
   statusMessage = message;
   setThinking(false);
   menuState = GameState.GAME_OVER;
 }
 
-
+//show if checkmate happened
 void showCheckmate(String message) {
   statusMessage = message;
   setThinking(false);
   menuState = GameState.CHECKMATE;
 }
 
-
+//draw a message
 void showDraw(String message) {
   statusMessage = message;
   setThinking(false);
   menuState = GameState.DRAW;
 }
 
-
+//display check status
 void showCheck(String message) {
   statusMessage = message;
   menuState = GameState.CHECK;
 }
 
-
+//converts piece from one row/col to another row/col
 void setLastMove(String move) {
   if (move == null || move.length() < 4) return;
 
@@ -1382,6 +1448,7 @@ void setLastMove(String move) {
 }
 
 
+//change move and index to uci encoding col
 int uciCol(String move, int index) {
   if (move == null || move.length() <= index) return -1;
 
@@ -1389,7 +1456,7 @@ int uciCol(String move, int index) {
   return (col >= 0 && col < 8) ? col : -1;
 }
 
-
+//change move and index to uci encoding row
 int uciRow(String move, int index) {
   if (move == null || move.length() <= index) return -1;
 
@@ -1399,7 +1466,7 @@ int uciRow(String move, int index) {
   return 8 - rank;
 }
 
-
+//check if row and col are valid and inside the board
 boolean insideBoard(int row, int col) {
   return row >= 0 && row < 8 && col >= 0 && col < 8;
 }
