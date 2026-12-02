@@ -13,16 +13,18 @@ class Engine {
   Engine() {
     reset();
   }
-Engine copy() {
-  Engine e = new Engine();
-  for (int r = 0; r < 8; r++) {
-    for (int c = 0; c < 8; c++) {
-      e.board[r][c] = board[r][c];
+
+  Engine copy() {
+    Engine e = new Engine();
+    for (int r = 0; r < 8; r++) {
+      for (int c = 0; c < 8; c++) {
+        e.board[r][c] = board[r][c];
+      }
     }
+    e.white_Turn = white_Turn;
+    return e;
   }
-  e.white_Turn = white_Turn;
-  return e;
-}
+
   // Initialize the chessboard
   void reset() {
     //clear the board
@@ -326,7 +328,6 @@ Engine copy() {
     return moves;
   }
 
-  // Black pawns are the same but move down the board (row gets bigger)
   ArrayList<Move> blackPawnMoves(int r, int c) {
     ArrayList<Move> moves = new ArrayList<Move>();
     char curr = board[r][c];
@@ -384,7 +385,6 @@ Engine copy() {
   }
 
   boolean inCheck(boolean white) {
-    // find my king
     char king = 'k';
     if (white) king = 'K';
     int kingRow = -1;
@@ -397,7 +397,7 @@ Engine copy() {
         }
       }
     }
-    if (kingRow == -1) return false;   // no king found
+    if (kingRow == -1) return false;
 
     // any enemy moves on my king?
     ArrayList<Move> enemyMoves = pseudoMoves(!white);
@@ -439,7 +439,7 @@ Engine copy() {
         return true;
       }
     }
-    return false;     // no legal move matched, so ignore the click
+    return false;
   }
 
   // Returns "playing", "check", "checkmate", or "stalemate" for the side to move. So we know what is happening
@@ -455,18 +455,56 @@ Engine copy() {
     return "playing";
   }
 
-  // Score from white's point of view: positive is good for white
   int evaluate() {
     int score = 0;
     for (int r = 0; r < 8; r++) {
       for (int c = 0; c < 8; c++) {
         char p = board[r][c];
         if (p == ' ') continue;
-        int value = pieceValue(Character.toLowerCase(p));
-        if (Character.isUpperCase(p)) {
-          score += value;     // white pieces add
+
+        char t = Character.toLowerCase(p);
+        int value = pieceValue(t);
+        int bonus = 0;
+
+        // pieces near the middle are good
+        if (r >= 2 && r <= 5 && c >= 2 && c <= 5) bonus += 10;
+        if (r >= 3 && r <= 4 && c >= 3 && c <= 4) bonus += 15;
+
+        // pawns: push them forward, center pawns are worth more
+        if (t == 'p') {
+          int pawn_advance = 0;
+          if (isWhitePiece(p)) pawn_advance = 6 - r;
+          else pawn_advance = r - 1;
+          bonus += pawn_advance * 8;
+          if (c == 3 || c == 4) bonus += pawn_advance * 4;
+        }
+
+        // knights and bishops: get them off the back row (develop)
+        if (t == 'n' || t == 'b') {
+          if (isWhitePiece(p) && r != 7) bonus += 20;
+          if (!isWhitePiece(p) && r != 0) bonus += 20;
+        }
+
+        // knights on the edge are bad
+        if (t == 'n' && (c == 0 || c == 7)) bonus -= 20;
+
+        // rooks dont get the center bonus, stops the shuffling
+        if (t == 'r') bonus = 0;
+
+        // queen: smaller bonus so it doesnt run out too early
+        if (t == 'q') bonus = bonus / 2;
+
+        // king: no center bonus, stay on the back row
+        if (t == 'k') {
+          bonus = 0;
+          if (isWhitePiece(p) && r != 7) bonus -= 30;
+          if (!isWhitePiece(p) && r != 0) bonus -= 30;
+        }
+
+        if (isWhitePiece(p)) {
+          score += value + bonus;
         } else {
-          score -= value;     // black pieces subtract
+          score -= value + bonus;
         }
       }
     }
@@ -479,69 +517,126 @@ Engine copy() {
     if (t == 'b') return 330;
     if (t == 'r') return 500;
     if (t == 'q') return 900;
-    return 0;   // king
+    return 0;
   }
 
   ArrayList<Move> captureFirst(ArrayList<Move> moves) {
-    ArrayList<Move> capture = new ArrayList<Move>();
+    ArrayList<Move> ordered = new ArrayList<Move>();
 
-    // First, add moves that capture a piece
-    for (int i = 0; i < moves.size(); i++) {
-      Move m = moves.get(i);
+    //take the biggest pieces in order
+    char[] pieces = {'q', 'r', 'b', 'n', 'p'};
 
-      if (m.captured != ' ') {
-        capture.add(m);
+    for (int v = 0; v < pieces.length; v++) {
+      for (int i = 0; i < moves.size(); i++) {
+        Move m = moves.get(i);
+        if (Character.toLowerCase(m.captured) == pieces[v]) {
+          ordered.add(m);
+        }
       }
     }
 
-    // Then, add moves that do not capture a piece
+    //everything that doesn't capture
     for (int i = 0; i < moves.size(); i++) {
       Move m = moves.get(i);
-
       if (m.captured == ' ') {
-        capture.add(m);
+        ordered.add(m);
       }
     }
-    return capture;
+
+    return ordered;
   }
+
+
+  //https://chessprogramming.org/Quiescence_Search
+  int QuiescenceSearch(int alpha, int beta, boolean whiteTurn) {
+
+    int static_eval = evaluate();
+    int best_value = static_eval;
+
+    if (whiteTurn) {
+      if (best_value >= beta)
+        return best_value;
+
+      if (best_value > alpha)
+        alpha = best_value;
+    } else {
+
+      if (best_value <= alpha)
+        return best_value;
+
+      if (best_value < beta)
+        beta = best_value;
+    }
+
+    ArrayList<Move> moves = legalMoves(whiteTurn);
+    moves = captureFirst(moves);
+
+    for (Move move : moves) {
+      if (move.captured == ' ')
+        continue;
+      makeMove(move);
+      int score = QuiescenceSearch(alpha, beta, !whiteTurn);
+      undoMove(move);
+      if (whiteTurn) {
+
+        if (score > best_value)
+          best_value = score;
+
+        if (best_value > alpha)
+          alpha = best_value;
+      } else {
+
+        if (score < best_value)
+          best_value = score;
+
+        if (best_value < beta)
+          beta = best_value;
+      }
+
+      if (alpha >= beta)
+        break;
+    }
+
+    return best_value;
+  }
+
   int minimax(int depth, int alpha, int beta, boolean whiteTurn) {
     ArrayList<Move> moves = legalMoves(whiteTurn);
 
-    // No moves left: checkmate or stalemate
     if (moves.size() == 0) {
       if (inCheck(whiteTurn)) {
-        if (whiteTurn) return -100000 - depth;   // white is mated
-        return 100000 + depth;                   // black is mated
+        if (whiteTurn) return -100000 - depth;
+        return 100000 + depth;
       }
-      return 0;                                  // stalemate
+      return 0;
     }
 
     if (depth == 0) {
-      return evaluate();
+      return QuiescenceSearch(alpha, beta, whiteTurn);
     }
-
+    moves = captureFirst(moves);
     if (whiteTurn) {
-      int best = -1000000;                       // white MAXIMIZES
+      int best = -1000000;
       for (Move m : moves) {
         makeMove(m);
         int score = minimax(depth - 1, alpha, beta, false);
         undoMove(m);
 
         if (score > best) best = score;
-        if (best > alpha) alpha = best;          // white's guaranteed score went up
-        if (alpha >= beta) break;                // black would avoid this line, so stop
+        if (best > alpha) alpha = best;
+        if (alpha >= beta) break;
       }
       return best;
     } else {
-      int best = 1000000;                        // black MINIMIZES
+      int best = 1000000;
       for (Move m : moves) {
         makeMove(m);
         int score = minimax(depth - 1, alpha, beta, true);
         undoMove(m);
 
         if (score < best) best = score;
-        if (best < beta) beta = best;            // black's guaranteed score went down
-        if (alpha >= beta) break;                // white would avoid this line, so stop
+        if (best < beta) beta = best;
+        if (alpha >= beta) break;
       }
       return best;
     }
@@ -551,17 +646,24 @@ Engine copy() {
     ArrayList<Move> moves = legalMoves(white);
     if (moves.size() == 0) return null;
 
-    // EASY: 40% of the time, play a random legal move
-    if (difficulty == 0 && random(1) < 0.3) {
+    int depth = 1;
+    float blunder = 0.25;
+
+    if (difficulty == 1) {
+      depth = 3;
+      blunder = 0.025;
+    }
+    if (difficulty == 2) {
+      depth = 5;
+      blunder = 0;
+    }
+
+    // sometimes just play a random move
+    if (random(1) < blunder) {
       return moves.get(int(random(moves.size())));
     }
 
-    int depth = 2;                    // easy
-    if (difficulty == 1) depth = 3;   // medium
-    if (difficulty == 2) depth = 4;   // hard
-
     moves = captureFirst(moves);
-
     ArrayList<Move> bestMoves = new ArrayList<Move>();
     int bestScore = 0;
     boolean first = true;
@@ -588,6 +690,4 @@ Engine copy() {
 
     return bestMoves.get(int(random(bestMoves.size())));
   }
-
-
 }
