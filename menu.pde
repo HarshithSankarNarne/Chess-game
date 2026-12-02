@@ -432,7 +432,7 @@ class UI {
     btnMainMenu.display();
   }
 
-
+  //draws paused screen
   void drawPaused() {
     noStroke();
     fill(0, 190);
@@ -455,6 +455,7 @@ class UI {
   }
 }
 
+//get image based on piece code
 PImage getPieceImage(char piece) {
   switch (piece) {
   case 'K': return wk;
@@ -476,6 +477,7 @@ PImage getPieceImage(char piece) {
 }
 
 
+//init board
 void initializeBoard() {
   // Clear board
   for (int row = 0; row < 8; row++) {
@@ -650,7 +652,7 @@ void draw() {
   }
 }
 
-
+//plays click sound
 void playClick() {
   if (clickSound != null) {
     if (!sounds.muted) clickSound.play();
@@ -907,14 +909,14 @@ void returnToMainMenu() {
   menuState = GameState.MENU;
 }
 
-
+//check what state board is in
 boolean isBoardState(GameState state) {
   return state == GameState.PLAYING ||
          state == GameState.PUZZLE ||
          state == GameState.CHECK;
 }
 
-
+//clear board selection
 void clearBoardSelection() {
   selectedRow = -1;
   selectedCol = -1;
@@ -924,7 +926,7 @@ void clearBoardSelection() {
   promotionChoices.clear();
 }
 
-
+//reset board highlights
 void resetBoardHighlights() {
   hintVisible = false;
   hintUsed = false;
@@ -940,7 +942,7 @@ void resetBoardHighlights() {
   lastToCol = -1;
 }
 
-
+//when square is clicked, handles movement
 void handleBoardSquareClick() {
   if (aiThinking) return;
 
@@ -990,7 +992,7 @@ void handleBoardSquareClick() {
   }
 }
 
-
+//selects piece
 void selectBoardPiece(int row, int col) {
   selectedRow = row;
   selectedCol = col;
@@ -1032,6 +1034,7 @@ String uciFromTo(int fr, int fc, int tr, int tc) {
 }
 
 
+//applies human move to game
 void submitHumanMove(String move) {
   playerMove = move;
   hintVisible = false;
@@ -1072,6 +1075,7 @@ void checkVersus()  {
   }
 }
 
+//let ai take its turn
 void AIPlay(){
   if (!aiThinking) return;
   
@@ -1089,7 +1093,8 @@ void AIPlay(){
   setThinking(false);
 }
 
-
+//when a piece gets promoted, allow mouse to 
+//    choose what you want to promote to
 void handlePromotionMouse() {
   float boxW = 105;
   float boxH = 56;
@@ -1109,7 +1114,7 @@ void handlePromotionMouse() {
   }
 }
 
-
+//finish promotion based on choice
 void completePromotion(char piece) {
   String chosenMove = "";
 
@@ -1126,7 +1131,7 @@ void completePromotion(char piece) {
   }
 }
 
-
+//show hint
 void showPuzzleHint() {
   if (menuState != GameState.PUZZLE ||
       currentPuzzle == null ||
@@ -1148,6 +1153,7 @@ void showPuzzleHint() {
 }
 
 
+//handle clicks on puzzle board
 void handlePuzzleBoardClick() {
   if (currentPuzzle != null &&
       currentPuzzle.checkSolution(playerMove)) {
@@ -1198,7 +1204,7 @@ void handlePuzzleBoardClick() {
   clearBoardSelection();
 }
 
-
+//load puzzle into board
 void loadCurrentPuzzle() {
   if (activeDeck == null || puzzleIndex >= activeDeck.size()) {
     currentPuzzle = null;
@@ -1223,7 +1229,7 @@ void loadCurrentPuzzle() {
   statusMessage = "Puzzle " + (puzzleIndex + 1);
 }
 
-
+//assigns each cell a fen code
 void loadFenPosition(String fen) {
   for (int row = 0; row < 8; row++) {
     for (int col = 0; col < 8; col++) {
@@ -1272,7 +1278,7 @@ void loadFenPosition(String fen) {
   }
 }
 
-
+//applies move based on uci code
 void applyUCIMove(String move) {
   if (move == null || move.length() < 4) return;
 
@@ -1352,6 +1358,7 @@ void applyUCIMove(String move) {
 }
 
 
+//is piece legally allowed to castle
 void updateCastlingRights(char movingPiece, char capturedPiece,
                           int fromRow, int fromCol,
                           int toRow, int toCol) {
@@ -1394,7 +1401,7 @@ void updateCastlingRights(char movingPiece, char capturedPiece,
   }
 }
 
-
+//set ai's thinking status
 void setThinking(boolean thinking) {
   aiThinking = thinking;
 
@@ -1403,34 +1410,34 @@ void setThinking(boolean thinking) {
   }
 }
 
-
+//show game over screen
 void showGameOver(String message) {
   statusMessage = message;
   setThinking(false);
   menuState = GameState.GAME_OVER;
 }
 
-
+//show if checkmate happened
 void showCheckmate(String message) {
   statusMessage = message;
   setThinking(false);
   menuState = GameState.CHECKMATE;
 }
 
-
+//draw a message
 void showDraw(String message) {
   statusMessage = message;
   setThinking(false);
   menuState = GameState.DRAW;
 }
 
-
+//display check status
 void showCheck(String message) {
   statusMessage = message;
   menuState = GameState.CHECK;
 }
 
-
+//converts piece from one row/col to another row/col
 void setLastMove(String move) {
   if (move == null || move.length() < 4) return;
 
@@ -1441,6 +1448,7 @@ void setLastMove(String move) {
 }
 
 
+//change move and index to uci encoding col
 int uciCol(String move, int index) {
   if (move == null || move.length() <= index) return -1;
 
@@ -1448,7 +1456,7 @@ int uciCol(String move, int index) {
   return (col >= 0 && col < 8) ? col : -1;
 }
 
-
+//change move and index to uci encoding row
 int uciRow(String move, int index) {
   if (move == null || move.length() <= index) return -1;
 
@@ -1458,7 +1466,7 @@ int uciRow(String move, int index) {
   return 8 - rank;
 }
 
-
+//check if row and col are valid and inside the board
 boolean insideBoard(int row, int col) {
   return row >= 0 && row < 8 && col >= 0 && col < 8;
 }
