@@ -1065,7 +1065,7 @@ void submitHumanMove(String move) {
     checkVersus();
     if (menuState == GameState.CHECKMATE || menuState == GameState.DRAW) return;
     setThinking(true);
-    AIPlay();
+    thread("AIPlay");
   }
 }
 
@@ -1083,6 +1083,9 @@ void checkVersus() {
   } else if (status.equals("check")) {
     statusMessage = "Check!";
     menuState = GameState.CHECK;
+  } else {
+    statusMessage = "";
+    menuState = GameState.PLAYING;
   }
 }
 
@@ -1099,6 +1102,7 @@ void AIPlay() {
   searchEngine.white_Turn = whiteToMove;
 
   Move aiMove = searchEngine.chooseMove(whiteToMove, currentDifficulty);
+  if (!aiThinking) return;
 
   if (aiMove == null) {
     setThinking(false);
